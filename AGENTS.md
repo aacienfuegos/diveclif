@@ -30,7 +30,7 @@ Web estática de Dive Clif (Pelayo, instructor de buceo) con Astro 7 + content c
 El workflow `visual` sube en cada PR el artefacto `capturas` (PNG de la portada y de las fichas que cambia el PR, a 1500, 390 y 360 px, y `resultado.json`). Para mirarlas en una revisión, en este orden y sin saltarse ninguno:
 
 1. **Sin `gh run download`** mientras el `gh` de la imagen sea anterior a 2.102.0 (`gh --version`).
-2. **Un directorio nuevo por descarga**: `d=$(mktemp -d "$PAPERCLIP_RUN_SCRATCH_DIR/capturas.XXXXXX")`.
+2. **Un directorio nuevo por descarga**: `d=$(mktemp -d "${TMPDIR:-/tmp}/capturas.XXXXXX")`.
 3. **El run y el artefacto, por nombre exacto.** El run es el último de `.github/workflows/visual.yml` con `event` `pull_request` sobre la cabeza del PR (`sha`) y con el número del PR (`pr`): `gh api "repos/aacienfuegos/diveclif/actions/runs?head_sha=$sha&event=pull_request" | jq --arg p .github/workflows/visual.yml --argjson pr "$pr" '[.workflow_runs[] | select(.path == $p and .head_repository.full_name == "aacienfuegos/diveclif" and any(.pull_requests[]; .number == $pr))] | sort_by(.created_at) | last | .id'`; si sale `null`, para. El artefacto: `gh api "repos/aacienfuegos/diveclif/actions/runs/$run/artifacts" | jq --arg n capturas '[.artifacts[] | select(.name == $n and .expired == false)]'`. Si no sale exactamente uno, para.
 4. **Descarga del zip**: `gh api "repos/aacienfuegos/diveclif/actions/artifacts/$id/zip" > "$d/a.zip"`.
 5. **Extracción con el script de `main` en GitHub, nunca con el de la rama que revisas**, y con nombres de ref completos, para que una rama local o una etiqueta llamada como la rama remota no la tape:
